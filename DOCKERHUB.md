@@ -1,6 +1,9 @@
 # Flytachi Winter
 
-[![publish](https://github.com/Flytachi/winter-docker-image/actions/workflows/publish.yml/badge.svg)](https://github.com/Flytachi/winter-docker-image/actions/workflows/publish.yml) [![Based on phpswoole/swoole](https://img.shields.io/badge/based%20on-phpswoole%2Fswoole-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/phpswoole/swoole) [![Winter](https://img.shields.io/badge/Winter-winterframe.net-4FC3F7)](https://winterframe.net) [![GitHub](https://img.shields.io/badge/GitHub-winter--docker--image-181717?logo=github)](https://github.com/Flytachi/winter-docker-image)
+| [![publish](https://github.com/Flytachi/winter-docker-image/actions/workflows/publish.yml/badge.svg)](https://github.com/Flytachi/winter-docker-image/actions/workflows/publish.yml) | [![Based on phpswoole/swoole](https://img.shields.io/badge/based%20on-phpswoole%2Fswoole-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/phpswoole/swoole) | [![Winter](https://img.shields.io/badge/Winter-winterframe.net-4FC3F7)](https://winterframe.net) | [![GitHub](https://img.shields.io/badge/GitHub-winter--docker--image-181717?logo=github)](https://github.com/Flytachi/winter-docker-image) |
+| :---: | :---: | :---: | :---: |
+
+**Last updated:** {{updated}} — the images are rebuilt every Monday with the base image's security fixes.
 
 The runtime image for [Winter](https://winterframe.net) applications: Swoole and the PHP extensions the framework and its packages use, a non-root user, and an entrypoint that starts the application as PID 1.
 
