@@ -119,3 +119,20 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: sh status.sh --prune
+
+  # The Docker Hub page: "Repository overview" from DOCKERHUB.md and the short description.
+  # Not on a pull request and not on the Monday rebuild — only when main changes, or by
+  # hand. An edit made on the Docker Hub site is overwritten here: edit DOCKERHUB.md.
+  description:
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the Docker Hub page
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: flytachi/winter
+          readme-filepath: ./DOCKERHUB.md
+          short-description: 'Runtime image for Winter PHP apps: Swoole, pgsql/mysql/redis, non-root user, app as PID 1'

@@ -9,3 +9,4 @@ build.sh
 test.sh
 versions.sh
 status.sh
+DOCKERHUB.md

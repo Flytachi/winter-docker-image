@@ -338,12 +338,36 @@ SMOKE_PORT=19000 ./test.sh --app ../winter-demo   # если порт 18080 за
 `DOCKERHUB_TOKEN` нужно право удалять (Read, Write, Delete). В логе шага `Status` — та же
 таблица, что у `./status.sh`.
 
+**Страница на Docker Hub** (Repository overview и короткое описание) — тоже из CI, задача
+`description`: при каждом `push` в `main` и ручном запуске она заливает туда `DOCKERHUB.md`.
+Менять текст — в `DOCKERHUB.md`, не на сайте: правка на сайте перезапишется при следующем
+push. Короткое описание (до 100 символов) — в `publish.yml`, `short-description`.
+
+## Токен Docker Hub
+
+CI нужны два секрета: `DOCKERHUB_USERNAME` и `DOCKERHUB_TOKEN`. Токен — один на всё:
+публикация, удаление старых тегов, страница.
+
+1. **Выпустить токен:** https://app.docker.com/settings/personal-access-tokens →
+   Generate new token.
+   - Description: `github winter-docker-image`
+   - Expiration date: на твой вкус; истечёт — CI упадёт на входе, выпустишь новый
+   - Access permissions: **Read, Write, Delete** — без Delete не работают удаление
+     датированных тегов и обновление страницы
+2. Скопировать токен — Docker Hub покажет его один раз.
+3. **Положить в GitHub:** https://github.com/Flytachi/winter-docker-image/settings/secrets/actions
+   - `DOCKERHUB_TOKEN` — Update (или New repository secret), вставить токен;
+   - `DOCKERHUB_USERNAME` — `flytachi`, если его ещё нет.
+4. Старый токен (если был только Read & Write) — удалить там же, где выпускал.
+
 ## Если что-то не так
 
 | Симптом | Что смотреть |
 | --- | --- |
 | `versions.json: …` до сборки | сообщение говорит, что не так; `./build.sh --check` |
 | CI, шаг `prune`: `not removed — Docker Hub answered 401/403` | у `DOCKERHUB_TOKEN` нет права удалять — выпусти токен с Read, Write, Delete |
+| CI, задача `description` падает с `Forbidden` / `401` | то же: токен без Delete — см. «Токен Docker Hub» |
+| текст на Docker Hub вернулся к старому | его перезаписал CI из `DOCKERHUB.md` — правь там |
 | `build.sh`: `not found` на `FROM` | такой версии `phpswoole/swoole` нет — проверь теги на Docker Hub |
 | `test.sh`: `not built` | сначала `./build.sh` с теми же версиями |
 | `test.sh`: `✗ redis missing` и т.п. | скрипт в `extensions/` не отработал — смотри вывод `build.sh` |
