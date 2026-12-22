@@ -1,5 +1,20 @@
 # flytachi/winter
 
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-flytachi%2Fwinter-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/flytachi/winter)
+[![Pulls](https://img.shields.io/docker/pulls/flytachi/winter)](https://hub.docker.com/r/flytachi/winter)
+[![Image size](https://img.shields.io/docker/image-size/flytachi/winter/latest?label=size)](https://hub.docker.com/r/flytachi/winter/tags)
+[![publish](https://github.com/Flytachi/winter-docker-image/actions/workflows/publish.yml/badge.svg)](https://github.com/Flytachi/winter-docker-image/actions/workflows/publish.yml)
+[![Based on phpswoole/swoole](https://img.shields.io/badge/based%20on-phpswoole%2Fswoole-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/phpswoole/swoole)
+[![Winter](https://img.shields.io/badge/Winter-winterframe.net-4FC3F7)](https://winterframe.net)
+[![winter-kernel](https://img.shields.io/badge/GitHub-winter--kernel-181717?logo=github)](https://github.com/Flytachi/winter-kernel)
+
+| | |
+| --- | --- |
+| Image | [hub.docker.com/r/flytachi/winter](https://hub.docker.com/r/flytachi/winter) — tags: [hub.docker.com/r/flytachi/winter/tags](https://hub.docker.com/r/flytachi/winter/tags) |
+| Base image | [hub.docker.com/r/phpswoole/swoole](https://hub.docker.com/r/phpswoole/swoole) — its versions: [tags](https://hub.docker.com/r/phpswoole/swoole/tags) |
+| Winter | [winterframe.net](https://winterframe.net) — the framework, its docs; [github.com/Flytachi/winter-kernel](https://github.com/Flytachi/winter-kernel) |
+| This repository | [github.com/Flytachi/winter-docker-image](https://github.com/Flytachi/winter-docker-image) |
+
 The runtime image for [Winter](https://winterframe.net) applications: Swoole and the PHP
 extensions the framework and its packages use, a non-root user, and an entrypoint that
 starts the application as PID 1.
