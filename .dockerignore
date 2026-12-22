@@ -7,3 +7,5 @@ HOWTO.md
 versions.json
 build.sh
 test.sh
+versions.sh
+status.sh

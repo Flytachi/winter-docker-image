@@ -18,11 +18,11 @@ The entrypoint runs `call application start` — it needs a winter-kernel that h
 
 | Tag | Moves? |
 | --- | --- |
-| `latest` | the build marked `latest` — the main build of the newest PHP |
-| `8.5` | the build marked `major` for PHP 8.5 — one per PHP version |
+| `latest` | the main build of the PHP named in `versions.json` — the newest PHP |
+| `8.5` | the main build of PHP 8.5 |
 | `8.5-swoole6.2` | the newest 6.2.x built for PHP 8.5 |
 | `8.5-swoole6.2.3` | that exact build, as long as it is listed |
-| `8.5-swoole6.2-20261029` | never — pin this in production |
+| `8.5-swoole6.2-20261029` | never — pin this in production. The newest 8 of each line are kept |
 | `8.5-rc`, `8.5-swoole6.2.6-rc` | a build being tried before it is released — not for production |
 
 The builds are listed in `versions.json`. Rebuilt every Monday, so the base image's
@@ -121,6 +121,7 @@ the environment sets it per worker.
 ./build.sh                                  # every build in versions.json
 ./build.sh 8.5 6.4.0                        # one build, listed or not
 ./test.sh --app ../winter-demo              # check them, plus a real start of a project
+./status.sh                                 # versions.json next to Docker Hub: what moves at the next publish
 ```
 
 How to add a Swoole or PHP version, what the scripts print and what to do when a check
@@ -128,6 +129,7 @@ fails: [HOWTO.md](HOWTO.md).
 
 ## Publishing
 
-`.github/workflows/publish.yml` builds every line of `versions.json`, runs `./test.sh` on it,
-and pushes `linux/amd64` + `linux/arm64` to Docker Hub — on a push to `main`, every Monday,
+`.github/workflows/publish.yml` builds every build of `versions.json`, runs `./test.sh` on it,
+pushes `linux/amd64` + `linux/arm64` to Docker Hub and removes the dated tags beyond
+`keep` — on a push to `main`, every Monday,
 and by hand (Actions → publish → Run workflow).

@@ -1,20 +1,21 @@
 name: publish
 
-# Builds every line of versions.json, checks it with ./test.sh, and pushes it to Docker
-# Hub for linux/amd64 and linux/arm64.
+# Builds every build of versions.json, checks it with ./test.sh, pushes it to Docker Hub
+# for linux/amd64 and linux/arm64, then removes the dated tags beyond "keep".
 #
-# Tags of { "php": "8.5", "swoole": "6.2.6" }, built on 2026-10-29 (build.sh decides them):
-#   8.5-swoole6.2.6         every line: its exact versions
-#   8.5-swoole6.2           the newest 6.2.x listed for PHP 8.5 — moves when a newer one is
-#   8.5-swoole6.2-20261029  ...its dated copy, never moves: pin this in production
-#   8.5                     only with "major": true — one line per PHP version
-#   latest                  only with "latest": true — one line in the file
+# Tags of PHP 8.5 { "main": "6.3.2", "also": ["6.2.6"] }, built on 2026-12-22 (build.sh
+# decides them; ./status.sh shows them next to what is on Docker Hub):
+#   8.5-swoole6.3.2, 8.5-swoole6.2.6   every build: its exact versions
+#   8.5-swoole6.3, 8.5-swoole6.2       the newest build of each 6.x line — moves when a newer one is listed
+#   8.5-swoole6.3-20261222             ...its dated copy, never moves: pin this in production
+#   8.5                                the main build
+#   latest                             the main build of the PHP named in "latest"
 #
-# A line with "rc": true is a build being tried: only 8.5-swoole6.2.6-rc and 8.5-rc.
+# "rc": "6.4.0-rc1" is a build being tried: only 8.5-swoole6.4.0-rc1 and 8.5-rc.
 #
 # Runs on a push to main, every Monday (so the base image's security fixes reach the
 # published one), and by hand: Actions → publish → Run workflow.
-# A pull request into main builds and checks every line the same way, and publishes nothing.
+# A pull request into main builds and checks every build the same way, and publishes nothing.
 
 on:
   push:
@@ -32,19 +33,13 @@ jobs:
       builds: ${{ steps.read.outputs.builds }}
     steps:
       - uses: actions/checkout@v4
-      # Two lines claiming one tag would both push it, and the last build to finish
-      # would win. The rules live in build.sh — the same check runs locally.
       - name: Check versions.json
-        run: |
-          # build.sh reads the file line by line, the matrix below reads it as JSON:
-          # one build per line keeps them agreeing.
-          if [ "$(jq length versions.json)" -ne "$(grep -c '"php"' versions.json)" ]; then
-            echo "::error::versions.json: write each build on a line of its own"
-            exit 1
-          fi
-          sh build.sh --check
+        run: sh build.sh --check
+      # The table a person sees with ./status.sh: what this run moves on Docker Hub.
+      - name: Status
+        run: sh status.sh || true
       - id: read
-        run: echo "builds=$(jq -c . versions.json)" >> "$GITHUB_OUTPUT"
+        run: echo "builds=$(sh build.sh --matrix)" >> "$GITHUB_OUTPUT"
 
   image:
     needs: plan
@@ -57,9 +52,6 @@ jobs:
     env:
       PHP_VERSION: ${{ matrix.php }}
       SWOOLE_VERSION: ${{ matrix.swoole }}
-      MAJOR: ${{ matrix.major && 'yes' || 'no' }}
-      LATEST: ${{ matrix.latest && 'yes' || 'no' }}
-      RC: ${{ matrix.rc && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -112,3 +104,18 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.tags.outputs.list }}
+
+  # The dated tags beyond "keep" in versions.json, oldest first. Runs after the publish,
+  # also when one build failed: the others published their dated tags all the same.
+  # DOCKERHUB_TOKEN must be allowed to delete (Read, Write, Delete).
+  prune:
+    needs: image
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove old dated tags
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: sh status.sh --prune

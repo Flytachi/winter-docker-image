@@ -14,7 +14,6 @@
 set -u
 cd "$(dirname "$0")"
 
-IMAGE=flytachi/winter
 PORT="${SMOKE_PORT:-18080}"
 APP=""
 ARGS=""
@@ -26,19 +25,7 @@ while [ "$#" -gt 0 ]; do
 done
 set -- $ARGS
 
-versions() {
-    awk -F'"' '/"php"/ {
-        php = ""; swoole = ""
-        for (i = 1; i <= NF; i++) {
-            if ($i == "php") php = $(i + 2)
-            if ($i == "swoole") swoole = $(i + 2)
-        }
-        print php, swoole, ($0 ~ /"rc"[ ]*:[ ]*true/ ? "yes" : "no")
-    }' versions.json
-}
-
-# The same as in build.sh: a Swoole release is 6.2.3; anything else can only be an rc.
-is_release() { echo "$1" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; }
+. ./versions.sh
 
 # Swoole spells a pre-release its own way (6.3.0RC1 for the tag 6.3.0-RC1): compared
 # without separators and case.
@@ -80,7 +67,7 @@ check() {
     elif is_release "$real_swoole"; then
         pass "Swoole is a release"
     else
-        fail "Swoole $real_swoole is not a release — only an \"rc\": true line may use it"
+        fail "Swoole $real_swoole is not a release — a pre-release goes to \"rc\" in versions.json"
     fi
     # Everything runs as winter — consoles opened into the container too: a process a
     # root console started could be neither stopped by the application nor read by it.
@@ -155,7 +142,7 @@ check() {
 }
 
 if [ "$#" -eq 2 ]; then
-    rc="$(versions | awk -v p="$1" -v s="$2" '$1 == p && $2 == s { print $3 }')"
+    rc="$(versions | awk -v p="$1" -v s="$2" '$1 == p && $2 == s { print $5 }')"
     # Not listed: decided as build.sh decides it.
     if [ -z "$rc" ]; then
         if is_release "$2"; then rc=no; else rc=yes; fi
@@ -163,7 +150,7 @@ if [ "$#" -eq 2 ]; then
     check "$1" "$2" "$rc"
 elif [ "$#" -eq 0 ]; then
     # A for loop, not `| while`: FAILED_IMAGES must survive it.
-    for line in $(versions | tr ' ' ':'); do
+    for line in $(versions | awk '{ print $1 ":" $2 ":" $5 }'); do
         php="${line%%:*}"; rest="${line#*:}"
         check "$php" "${rest%%:*}" "${rest#*:}"
     done
